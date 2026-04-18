@@ -1,0 +1,53 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  PROF
+  ETUDIANT
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  role      Role     @default(ETUDIANT)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  etudiant  Etudiant?
+  filieres  Filiere[] @relation("ProfFilieres")
+
+  @@map("users")
+}
+
+model Etudiant {
+  id        String   @id @default(cuid())
+  name      String
+  prenom    String
+  email     String   @unique
+  matricule String   @unique
+  createdAt DateTime @default(now()) @map("created_at")
+
+  filiere   Filiere? @relation(fields: [filiereId], references: [id])
+  filiereId String?
+
+  userId    String?  @unique
+  user      User?    @relation(fields: [userId], references: [id])
+}
+
+model Filiere {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  profId    String
+  prof      User     @relation("ProfFilieres", fields: [profId], references: [id])
+
+  etudiants Etudiant[]
+}
